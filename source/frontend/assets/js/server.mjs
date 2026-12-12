@@ -90,16 +90,35 @@ export function IsSubmitted(header, adapter, callback) {
     xhr.send(PrepareReport(header.GetOriginalReport(), adapter.GetOriginalReport(), IsSubmittedFilter))
 }
 
-export function GetAllSubmissions(onSuccess) {
-    let xhr = new XMLHttpRequest()
-    xhr.open("GET", Constants.APIAddress + "/get_all_submissions")
-    xhr.onreadystatechange = () => {
-        if (xhr.readyState == 4 && xhr.status == 200) {
-            let reports = JSON.parse(xhr.responseText).map(e => new ReportContainer(e))
-            onSuccess(reports)
-        }
+async function FetchJSON(url) {
+    const response = await fetch(url)
+    if (!response.ok) {
+        throw new Error(`Failed to fetch ${url}: ${response.status}`)
     }
-    xhr.send()
+    return response.json()
+}
+
+async function FetchReport(id) {
+    const response = await fetch(`${Constants.StorageAddress}/reports/${Number(id)}.json`)
+    if (response.status == 404 || response.status == 403) {
+        return null
+    }
+    if (!response.ok) {
+        throw new Error(`Failed to fetch report ${id}: ${response.status}`)
+    }
+    return response.json()
+}
+
+export function GetAllSubmissions(onSuccess) {
+    (async () => {
+        // chunks.json is refreshed every few minutes, chunk URLs are immutable and cached long term
+        const chunkList = await FetchJSON(Constants.StorageAddress + "/chunks.json")
+
+        const chunks = await Promise.all(chunkList.map(chunk =>
+            FetchJSON(`${Constants.StorageAddress}/chunks/${chunk.First}-${chunk.Last}.${chunk.Revision}.json`)))
+
+        onSuccess(chunks.flat().map(e => new ReportContainer(e)))
+    })().catch(e => console.error(e))
 }
 
 export function GetTwoSubmissions(ids, onSuccess) {
@@ -107,25 +126,15 @@ export function GetTwoSubmissions(ids, onSuccess) {
     {
         return;
     }
-    let xhr = new XMLHttpRequest();
-    xhr.open("GET", Constants.APIAddress + "/get_two_submissions?IDs=" + ids.join(","));
-    xhr.onreadystatechange = () => {
-        if (xhr.readyState == 4 && xhr.status == 200) {
-            let reports = JSON.parse(xhr.responseText).map(e => new ReportContainer(e));
-            onSuccess(reports);
-        }
-    }
-    xhr.send(JSON.stringify(ids))
+    // Same order and deduplication as previous SQL "WHERE ID IN (?,?)" query
+    const uniqueIDs = [...new Set(ids.map(Number))].sort((a, b) => a - b)
+    Promise.all(uniqueIDs.map(FetchReport)).then(reports => {
+        onSuccess(reports.filter(e => e != null).map(e => new ReportContainer(e)))
+    }).catch(e => console.error(e))
 }
 
 export function GetSubmission(id, onSuccess) {
-    let xhr = new XMLHttpRequest()
-    xhr.open("GET", Constants.APIAddress + "/get_submission?ID=" + id)
-    xhr.onreadystatechange = () => {
-        if (xhr.readyState == 4 && xhr.status == 200) {
-            let reports = JSON.parse(xhr.responseText).map(e => new ReportContainer(e))
-            onSuccess(reports)
-        }
-    }
-    xhr.send()
+    FetchReport(id).then(report => {
+        onSuccess(report == null ? [] : [new ReportContainer(report)])
+    }).catch(e => console.error(e))
 }

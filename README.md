@@ -108,7 +108,28 @@ rem For Windows
 set SSLKEY=C:\path\to\keys\privkey.pem
 set SSLCert=C:\path\to\keys\fullchain.pem
 ```
-3. Run the service
+3. Specify S3 compatible storage bucket used to publish reports (e.g. Cloudflare R2, AWS S3, MinIO). It is required, service won't start without it.
+```
+# For Linux
+# S3 API endpoint, e.g. https://<account ID>.r2.cloudflarestorage.com for Cloudflare R2
+export S3Endpoint=<endpoint URL>
+export S3Bucket=<bucket name>
+export S3AccessKeyID=<access key ID>
+export S3SecretAccessKey=<secret access key>
+# Optional, "auto" by default
+export S3Region=<region>
+# Optional, set to 1 to use path style bucket addressing (e.g. for MinIO)
+export S3ForcePathStyle=1
+```
+Reports are published to the bucket as brotli compressed chunks (`chunks/{FirstID}-{LastID}.{Revision}.json`), single report files (`reports/{ID}.json`), and list of current chunk revisions (`chunks.json`). Chunks and reports are immutable and cached long term, `chunks.json` is cached for 5 minutes. The website reads reports only from the bucket, database service only handles submissions and removals.
+
+Bucket requirements:
+* Publicly readable via the storage URL hardcoded in the frontend
+* CORS allowing GET requests from the website (and also from localhost for development)
+* Objects served with their stored `Content-Encoding: br` header
+* ETag of uploaded objects is MD5 of their content (true for most S3 compatible services without server side encryption with custom keys)
+
+4. Run the service
 ```
 node main.js
 ```

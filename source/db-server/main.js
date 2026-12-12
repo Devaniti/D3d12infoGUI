@@ -8,10 +8,8 @@ process.chdir(scriptDirectory);
 import fs from 'fs';
 import https from 'https';
 import http from 'http';
-import util from 'util';
 import express from 'express';
 import cors from 'cors';
-import zlib from 'zlib';
 import compression from 'compression';
 import Database from 'better-sqlite3';
 import semver from 'semver';
@@ -20,6 +18,7 @@ import semver from 'semver';
 import upgrade from './upgrade.js';
 import database_common from './database_common.js';
 import notification_handler from './notification_handler.js';
+import ReportStorage from './report_storage.js';
 
 const databaseFolder = 'Database/'
 const databasePath = databaseFolder + 'main.db'
@@ -38,93 +37,29 @@ console.log(`Opened database ${databasePath}`)
 
 upgrade.upgradeDatabase(db)
 
-let latestReportID = 0
-let latestReportQuery = db.prepare("SELECT ID FROM Submissions ORDER BY ID DESC LIMIT 1").get()
-if (latestReportQuery) {
-    latestReportID = latestReportQuery.ID
-    console.log(`Latest report ID is ${latestReportID}`)
+const getLatestReportIDStatement = db.prepare("SELECT seq FROM sqlite_sequence WHERE name = 'Submissions'")
+function getLatestReportID() {
+    const row = getLatestReportIDStatement.get()
+    return row ? row.seq : 0
 }
+console.log(`Latest report ID is ${getLatestReportID()}`)
 
 console.log("Database is ready")
 
-function GetCurrentTimeAsString() {
-    return "" + (new Date()).valueOf()
+if (!process.env.S3Endpoint || !process.env.S3Bucket || !process.env.S3AccessKeyID || !process.env.S3SecretAccessKey) {
+    console.log("FATAL ERROR: Report storage is not configured. S3Endpoint, S3Bucket, S3AccessKeyID and S3SecretAccessKey must be set.")
+    process.exit(1)
 }
 
-const startupTime = GetCurrentTimeAsString()
-let databaseLastDeleteTime = startupTime
-let databaseLastModificationTime = startupTime
-let getAllSubmissionsCache = {}
-
-const getAllSubmissionsStatement = db.prepare("SELECT * FROM Submissions")
-
-const brCompress = util.promisify(zlib.brotliCompress)
-const gzipCompress = util.promisify(zlib.gzip)
-const deflateCompress = util.promisify(zlib.deflate)
-
-async function populateGetAllSubmissionsCache() {
-    let result = {}
-    
-    let rows = getAllSubmissionsStatement.all()
-    
-    rows = rows.map(database_common.unpackDatabaseObject)
-    result[""] = JSON.stringify(rows)
-    
-    let brCompression = brCompress(result[""], {
-                    [zlib.constants.BROTLI_PARAM_MODE]: zlib.constants.BROTLI_MODE_TEXT,
-                    [zlib.constants.BROTLI_PARAM_QUALITY]: 11,
-                    [zlib.constants.BROTLI_PARAM_SIZE_HINT]: result[""].length,
-                })
-    let gzipCompression = gzipCompress(result[""], {
-                    "level": 9,
-                    "memLevel": 9
-                });
-    let deflateCompression = deflateCompress(getAllSubmissionsCache[""], {
-                    "level": 9,
-                    "memLevel": 9
-                });
-
-    result["br"] = await brCompression
-    result["gzip"] = await gzipCompression
-    result["deflate"] = await deflateCompression
-
-    getAllSubmissionsCache = result
-    databaseLastModificationTime = GetCurrentTimeAsString()
-}
-
-await populateGetAllSubmissionsCache()
-
-console.log("Cache is ready")
-
-let isCacheRequested = false
-let cacheUpdateInstance = null
-
-function requestCacheUpdate() {
-    if (isCacheRequested)
-    {
-        return;
-    }
-
-    isCacheRequested = true
-
-    setTimeout(async () => {
-        if (cacheUpdateInstance)
-        {
-            await cacheUpdateInstance
-        }
-
-        cacheUpdateInstance = populateGetAllSubmissionsCache()
-
-        isCacheRequested = false
-    }, 5000);
-}
-
-function markDatabaseModified(isDeleted = false) {
-    if (isDeleted) {
-        databaseLastDeleteTime = GetCurrentTimeAsString()
-    }
-    requestCacheUpdate()
-}
+const reportStorage = new ReportStorage(db, {
+    endpoint: process.env.S3Endpoint,
+    region: process.env.S3Region || 'auto',
+    forcePathStyle: process.env.S3ForcePathStyle == '1',
+    accessKeyID: process.env.S3AccessKeyID,
+    secretAccessKey: process.env.S3SecretAccessKey,
+    bucket: process.env.S3Bucket,
+})
+reportStorage.Start()
 
 function isObjectAllowedInDB(inObj) {
     try
@@ -173,129 +108,6 @@ api.disable('etag')
 
 api.get('/', (req, res) => {
     res.send('Server is up')
-})
-
-const getSubmissionStatement = db.prepare("SELECT * FROM Submissions WHERE ID = ?")
-api.get('/get_submission', (req, res) => {
-    if (!req.query.ID) {
-        res.status(400)
-        res.send('ID is missing')
-        return
-    }
-
-    if (isNaN(req.query.ID)) {
-        res.status(400)
-        res.send('ID is not a number')
-        return
-    }
-
-    let etag = req.query.ID > latestReportID ? "0" : databaseLastDeleteTime
-    if (req.headers['if-none-match'] == etag) {
-        res.status(304)
-        res.send()
-        return
-    }
-
-    try {
-        let rows = getSubmissionStatement.all([req.query.ID])
-        rows = rows.map(database_common.unpackDatabaseObject)
-
-        let cacheLifetime = 300
-        if (rows.length == 1) {
-            cacheLifetime = 86400
-        }
-
-        res.header("Cache-Control", "public, max-age=" + cacheLifetime)
-        res.header("ETag", etag)
-        res.send(JSON.stringify(rows))
-    }
-    catch (e) {
-        console.log('DB Error')
-        console.log(e)
-
-        res.status(500)
-        res.send('DB Error')
-        return
-    }
-})
-
-const getTwoSubmissionsStatement = db.prepare("SELECT * FROM Submissions WHERE ID IN (?,?)")
-api.get('/get_two_submissions', (req, res) => {
-    if (!req.query.IDs) {
-        res.status(400)
-        res.send('IDs is missing')
-        return
-    }
-
-    let ids = req.query.IDs.split(",").map(Number)
-    if (ids.some(isNaN)) {
-        res.status(400)
-        res.send('IDs are not numbers')
-        return
-    }
-    if (ids.length != 2) {
-        res.status(400)
-        res.send('Expected exactly 2 IDs')
-        return
-    }
-
-    let maxID = Math.max(ids[0], ids[1])
-
-    let etag = maxID > latestReportID ? "0" : databaseLastDeleteTime
-    if (req.headers['if-none-match'] == etag) {
-        res.status(304)
-        res.send()
-        return
-    }
-
-    try {
-        let rows = getTwoSubmissionsStatement.all([ids[0], ids[1]])
-        rows = rows.map(database_common.unpackDatabaseObject)
-
-        let cacheLifetime = 300
-        if (rows.length == 2) {
-            cacheLifetime = 86400
-        }
-
-        res.header("Cache-Control", "public, max-age=" + cacheLifetime)
-        res.header("ETag", etag)
-        res.send(JSON.stringify(rows))
-    }
-    catch (e) {
-        console.log('DB Error')
-        console.log(e)
-
-        res.status(500)
-        res.send('DB Error')
-        return
-    }
-})
-
-api.get('/get_all_submissions', (req, res) => {
-    // Check etag to potentially skip returning real data
-    const etag = databaseLastModificationTime
-    if (req.headers['if-none-match'] == etag) {
-        res.status(304)
-        res.send()
-        return
-    }
-    
-    res.header("Cache-Control", "public, max-age=300")
-    res.header("ETag", etag)
-
-    const acceptEncoding = req.headers["accept-encoding"] || "";
-    let encoding = "";
-    if (acceptEncoding.includes("br")) {
-        encoding = "br";
-    } else if (acceptEncoding.includes("gzip")) {
-        encoding = "gzip";
-    } else if (acceptEncoding.includes("deflate")) {
-        encoding = "deflate";
-    }
-
-    res.setHeader("Content-Encoding", encoding)
-    res.send(getAllSubmissionsCache[encoding])
-    return
 })
 
 const isSubmittedStatement = db.prepare(database_common.convertToSqlSelectIDQuery("Submissions", database_common.submitUniqueProperites, "LIMIT 1"))
@@ -368,8 +180,7 @@ api.post('/post_submission', (req, res) => {
         let info = postSubmissionStatement.run(parameterList)
 
         res.send("" + info.lastInsertRowid)
-        markDatabaseModified()
-        latestReportID = Math.max(info.lastInsertRowid, latestReportID)
+        reportStorage.MarkReportChanged(info.lastInsertRowid)
 
         console.log(`Inserted submission ID ${info.lastInsertRowid} - ${newSubmission["DXGI_ADAPTER_DESC3.Description"]}`)
 
@@ -447,7 +258,7 @@ if (process.env.SubmissionRemovalPassword) {
             return
         }
 
-        if (!Number.isInteger(ID) || ID < 1 || ID > latestReportID) {
+        if (!Number.isInteger(ID) || ID < 1 || ID > getLatestReportID()) {
             res.status(400)
             res.send('ID is not a valid number')
             console.log('Failed removal attempt. ID is not a valid number.')
@@ -463,7 +274,7 @@ if (process.env.SubmissionRemovalPassword) {
                 return
             }
             res.send('OK')
-            markDatabaseModified(true)
+            reportStorage.MarkReportChanged(ID)
             console.log(`Removed submission ID ${ID}`)
         }
         catch (e) {
