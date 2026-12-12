@@ -66,10 +66,11 @@ const UPGRADE_SCRIPTS = {
     1: UpdateViaSQL("UpgradeScripts/To_1_1_0.sql"),
     2: UpdateViaSQL("UpgradeScripts/To_1_2_0.sql"),
     3: UpdateViaSQL("UpgradeScripts/To_1_3_0.sql"),
-    4: UpdateToV5
+    4: UpdateToV5,
+    5: UpdateViaSQL("UpgradeScripts/To_1_5_0.sql")
 }
 
-const CURRENT_SCHEMA_VERSION = 5
+const CURRENT_SCHEMA_VERSION = 6
 
 module.exports = {
     upgradeDatabase: function (db) {

@@ -1,5 +1,6 @@
 export const WebsiteAddress = "https://d3d12infodb.boolka.dev"
 export const APIAddress = "https://d3d12infodbapi.boolka.dev"
+export const StorageAddress = "https://d3d12infodbstorage.boolka.dev"
 
 export const TrueFalseMapping =
 {

@@ -1,7 +1,7 @@
 BEGIN TRANSACTION;
 
 CREATE TABLE IF NOT EXISTS Submissions(
-    "ID" INTEGER PRIMARY KEY, -- This automatically becomes an alias for rowid in sqlite
+    "ID" INTEGER PRIMARY KEY AUTOINCREMENT, -- Alias for rowid; AUTOINCREMENT prevents reuse of deleted IDs
     "Header.Version" TEXT NOT NULL,
     "Header.Using preview Agility SDK" INT NOT NULL,
     "SystemInfo.OS Info.Windows version" TEXT NOT NULL,
@@ -30,6 +30,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS UniqueSubmission on Submissions (
     "CheckInterfaceSupport.UMDVersion"
 );
 
-PRAGMA user_version=5;
+PRAGMA user_version=6;
 
 COMMIT;
