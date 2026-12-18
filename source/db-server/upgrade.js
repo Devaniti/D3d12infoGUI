@@ -89,6 +89,10 @@ module.exports = {
             for (let i = schemaVersion; i < CURRENT_SCHEMA_VERSION; i++) {
                 UPGRADE_SCRIPTS[i](db)
             }
+            // Upgrades that recreate tables leave the old pages on the freelist,
+            // so the file keeps its old size until VACUUM rebuilds it
+            console.log("Compacting database")
+            db.exec("VACUUM")
             console.log("Finished upgrading")
         }
 
