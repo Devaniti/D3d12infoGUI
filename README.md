@@ -38,6 +38,8 @@ You can also force disable submission to an online database by setting "D3D12INF
 
 * Cmake 3.22 or later
 * Python 3
+* Node.js
+  * Used to pack the web page embedded in GUI. npm dependencies are installed automatically during the build
 * Visual Studio 2022 with C++ development components installed
   * Other Generators or older versions of Visual Studio may work, but are not tested
 * Vulkan SDK (optional)
