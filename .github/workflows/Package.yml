@@ -1,18 +1,17 @@
 name: Package
 
 on:
-  push:
-    tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+'
+  release:
+    types: [published]
 
 permissions:
   id-token: write
-  contents: read
+  contents: write
 
 jobs:
   package:
     name: Package
-    runs-on: windows-2022
+    runs-on: windows-latest
     environment: production
     steps:
     - name: Azure login
@@ -56,10 +55,19 @@ jobs:
       shell: pwsh
       run: ./build_scripts/archive_package.ps1
       
-    - name: Upload Package
-      uses: actions/upload-artifact@v6
-      with:
-        name: D3d12infoGUI - Package
-        path: |
-          ./package/D3d12infoGUI/D3d12infoGUI.exe
-          ./package/D3d12infoGUI.zip
+    # Must run after archive_package.ps1, since it clears the package folder
+    - name: Package Agent Skill
+      shell: pwsh
+      run: ./build_scripts/package_skill.ps1
+
+    - name: Upload Release Assets
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ github.token }}
+        RELEASE_TAG: ${{ github.event.release.tag_name }}
+      # --clobber allows to rerun the job for the same release
+      run: >
+        gh release upload "$env:RELEASE_TAG" --clobber
+        ./package/D3d12infoGUI/D3d12infoGUI.exe
+        ./package/D3d12infoGUI.zip
+        ./package/skill/D3d12infoDB-skill.zip

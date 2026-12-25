@@ -38,6 +38,8 @@ You can also force disable submission to an online database by setting "D3D12INF
 
 * Cmake 3.22 or later
 * Python 3
+* Node.js
+  * Used to pack the web page embedded in GUI. npm dependencies are installed automatically during the build
 * Visual Studio 2022 with C++ development components installed
   * Other Generators or older versions of Visual Studio may work, but are not tested
 * Vulkan SDK (optional)
@@ -75,13 +77,36 @@ You can configure this behavior via following Cmake parameters:
 
 If you are building D3d12info as part of D3d12infoGUI build, make sure to check [D3d12info build instructions](https://github.com/sawickiap/D3d12info?tab=readme-ov-file#building)
 
+# AI Agent skill
+
+The skill is located in [`plugins/d3d12infodb`](plugins/d3d12infodb/README.md). It lets AI agents answer questions about D3D12 feature support and market share of GPUs, using data from the database.
+
+Scripts:
+* `source/frontend/generate-skill-data.ps1` - regenerates skill files that are based on the website sources. Run it after changing feature lists, property names, value mappings, architecture classification, release dates or Steam market share data
+* `build_scripts/package_skill.ps1` - packages the skill into `package/skill/D3d12infoDB-skill.zip`
+* `build_scripts/upload_skill.ps1` - packages the skill and uploads the `.zip` to the root of the storage bucket
+
 # Running website
 
-To run database you need to host contents of `source/website` as a static website
+1. Build the website (requires Node.js). In the `{REPO_ROOT}/source/frontend` folder:
+```
+npm ci
+npm run build-website
+```
+2. Host the generated `{REPO_ROOT}/source/website` folder as a static website
 
 Database service is hosted separately from the website, and doesn't necessarily need to run on same machine
 
 Note that URLs of database service and website are hardcoded in source code
+
+## Running website for development
+
+In the `{REPO_ROOT}/source/frontend` folder:
+```
+npm ci
+npm run serve-website
+```
+This starts webpack development server at http://localhost:8080. It rebuilds the website and reloads the page when sources change. Files are served from memory, so `{REPO_ROOT}/source/website` folder is not updated
 
 # Running database service
 

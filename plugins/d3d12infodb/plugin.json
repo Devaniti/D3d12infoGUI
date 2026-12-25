@@ -1,0 +1,41 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "d3d12infodb",
+  "version": "1.0.0",
+  "description": "Answers Direct3D 12 GPU feature support questions (raytracing, mesh shaders, shader model, wave size, formats, ...) with real per-architecture data and market share from D3d12infoDB.",
+  "author": {
+    "name": "Dmytro Bulatov",
+    "url": "https://github.com/Devaniti"
+  },
+  "homepage": "https://d3d12infodb.boolka.dev",
+  "repository": "https://github.com/Devaniti/D3d12infoGUI",
+  "license": "MIT",
+  "keywords": ["d3d12", "directx12", "gpu", "graphics", "raytracing", "mesh-shaders", "hardware-database"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "D3d12infoDB",
+        "shortDescription": "D3D12 GPU feature support data",
+        "longDescription": "Answers questions about Direct3D 12 GPU capabilities using D3d12infoDB, a database of D3d12info reports from real GPUs. For any D3D12 capability (raytracing tiers, mesh shaders, shader model, wave size, work graphs, VRS, sampler feedback, enhanced barriers, GPU upload heaps, format support and more) it shows the value on every GPU architecture together with Steam Hardware Survey market share, and the share of GPUs that support a given level. Useful for deciding whether a feature can be required or needs a fallback.",
+        "developerName": "Dmytro Bulatov",
+        "category": "Developer Tools",
+        "capabilities": [
+          "Download D3d12infoDB GPU reports",
+          "Per-architecture D3D12 feature support with market share",
+          "Share of GPUs supporting a feature level or tier",
+          "DXGI format support queries",
+          "Look up D3D12 capabilities of a specific GPU"
+        ],
+        "websiteURL": "https://d3d12infodb.boolka.dev",
+        "supportURL": "https://github.com/Devaniti/D3d12infoGUI/issues",
+        "defaultPrompt": [
+          "Which GPUs support DXR Tier 1.1?",
+          "What percentage of gamers can run mesh shaders?",
+          "Will a shader with [WaveSize(32)] run on all GPUs?"
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

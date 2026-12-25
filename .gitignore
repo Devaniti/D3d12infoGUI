@@ -2,5 +2,7 @@
 /build/
 /package/
 /tidy/
+/source/website/
+/source/GUI/html/
 .vs/
 *.aps

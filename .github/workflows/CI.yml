@@ -5,7 +5,7 @@ on: [push]
 jobs:
   build:
     name: Build
-    runs-on: windows-2022
+    runs-on: windows-latest
     steps:
     - name: Sync
       uses: actions/checkout@v6

@@ -1,0 +1,17 @@
+{
+  "name": "d3d12infodb",
+  "displayName": "D3d12infoDB",
+  "version": "1.0.0",
+  "description": "Answers Direct3D 12 GPU feature support questions (raytracing, mesh shaders, shader model, wave size, formats, ...) with per-architecture data and market share from D3d12infoDB.",
+  "author": {
+    "name": "Dmytro Bulatov",
+    "url": "https://github.com/Devaniti"
+  },
+  "homepage": "https://d3d12infodb.boolka.dev",
+  "repository": "https://github.com/Devaniti/D3d12infoGUI",
+  "license": "MIT",
+  "keywords": ["dx12", "d3d12", "directx12", "gpu", "graphics", "texture-formats", "hardware-database"],
+  "network": {
+    "hosts": ["d3d12infodbstorage.boolka.dev"]
+  }
+}

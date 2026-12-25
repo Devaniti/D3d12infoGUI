@@ -1,3 +1,5 @@
+#Requires -Version 7.0
+
 Push-Location $PSScriptRoot
 
 $TempFolder = Join-Path -Path $env:TEMP -ChildPath "d3d12infogui_build"

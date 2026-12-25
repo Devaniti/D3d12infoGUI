@@ -12,3 +12,6 @@ import './assets/icons/unsupported.svg';
 
 // css
 import './assets/css/main.css';
+
+// pointer for AI agents
+import './assets/txt/llms.txt';
