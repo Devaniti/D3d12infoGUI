@@ -1,0 +1,16 @@
+{
+  "name": "d3d12infodb",
+  "description": "D3d12infoDB plugins: Direct3D 12 GPU feature support data for coding agents.",
+  "owner": {
+    "name": "Dmytro Bulatov",
+    "url": "https://github.com/Devaniti"
+  },
+  "plugins": [
+    {
+      "name": "d3d12infodb",
+      "source": "./plugins/d3d12infodb",
+      "description": "Answers Direct3D 12 GPU feature support questions with per-architecture data and market share from D3d12infoDB.",
+      "category": "development"
+    }
+  ]
+}

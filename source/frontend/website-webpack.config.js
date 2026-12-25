@@ -58,7 +58,7 @@ module.exports = {
         }
       },
       {
-        test: /\.(json|ico|xml)$/,
+        test: /\.(json|ico|xml|txt)$/,
         type: 'asset/resource',
         generator: {
           filename: '[name][ext]'
@@ -73,7 +73,7 @@ module.exports = {
       chunks: ['assets', 'shared', 'index']
     }),
     new HtmlWebpackPlugin({
-      template: './assets/html_website/ID.html',
+      template: './assets/html_website/id.html',
       filename: 'ID.html',
       chunks: ['assets', 'shared', 'id']
     }),

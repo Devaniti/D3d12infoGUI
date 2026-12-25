@@ -11,7 +11,9 @@
     "webpack-cli": "^5.1.4"
   },
   "scripts": {
-    "build": "webpack --mode production --config gui-webpack.config.js && webpack --mode production --config website-webpack.config.js",
+    "build": "npm run build-gui && npm run build-website",
+    "build-gui": "webpack --mode production --config gui-webpack.config.js",
+    "build-website": "webpack --mode production --config website-webpack.config.js",
     "serve-gui": "webpack serve --mode development --devtool source-map --config gui-webpack.config.js",
     "serve-website": "webpack serve --mode development --devtool source-map --config website-webpack.config.js"
   },

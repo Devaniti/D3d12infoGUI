@@ -3,7 +3,7 @@ import * as Constants from "./constants.mjs"
 import * as HTML from "./html.mjs"
 import Globals from './globals.mjs'
 
-const Headers = [
+export const Headers = [
     "Supported",
     "Buffer",
     "Vertex Buffer",
@@ -49,7 +49,7 @@ const Headers = [
     "Displayable"
 ]
 
-const BitMapping = [
+export const BitMapping = [
     [1, 0],          // Buffer                    
     [2, 0],          // Vertex Buffer
     [4, 0],          // Index Buffer
@@ -97,7 +97,11 @@ const BitMapping = [
     [0, 65536]       // Displayable
 ]
 
-const RequiredSupport = {
+// Format support required for Feature Level 12_0, indexed by DXGI_FORMAT.
+// Source: https://learn.microsoft.com/en-us/windows/win32/direct3ddxgi/hardware-support-for-direct3d-12-0-formats
+// Video capabilities listed on that page are left out on purpose, since video support itself is optional
+// Not required by D3D12 in general: FL 11_x GPUs may lack some of it
+export const RequiredSupport = {
     "0": { "Support1": 1, "Support2": 512 },
     "1": { "Support1": 1052912, "Support2": 512 },
     "2": { "Support1": 49599483, "Support2": 704 },

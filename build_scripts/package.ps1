@@ -1,3 +1,5 @@
+#Requires -Version 7.0
+
 param ([string]$PathToD3d12info)
 
 Push-Location $PSScriptRoot

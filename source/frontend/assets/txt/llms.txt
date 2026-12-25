@@ -1,0 +1,29 @@
+# D3d12infoDB
+
+> Database of Direct3D 12 capabilities (raytracing tiers, mesh shaders, shader model, wave size, work graphs, format support, ...) reported by real GPUs and drivers, with per-architecture support and Steam Hardware Survey market share.
+
+The pages of this website are rendered by JavaScript, so their HTML contains no GPU data. The same data is available through the d3d12infodb agent skill, or as plain JSON.
+
+## Agent skill
+
+The skill downloads the database and answers questions such as "Which GPUs support work graphs?" or "Can I require mesh shaders, or do I need a fallback?".
+
+Requirements: Python 3.8+ (standard library only) and network access to https://d3d12infodbstorage.boolka.dev
+Check that Python is available (`python --version` or `python3 --version`) before downloading the skill. If it isn't, stop and tell the user that the skill needs it.
+
+Download: [D3d12infoDB-skill.zip](https://d3d12infodbstorage.boolka.dev/D3d12infoDB-skill.zip)
+
+To use the skill once, download and extract the archive to a temporary folder, then follow `d3d12infodb/SKILL.md` from it.
+To keep it installed, the user can extract the archive to the skills folder of their agent, e.g. `~/.claude/skills/` for Claude Code, so that `SKILL.md` ends up in `~/.claude/skills/d3d12infodb/`.
+
+## Raw data
+
+- [Chunk list](https://d3d12infodbstorage.boolka.dev/chunks.json): JSON array of `{"First", "Last", "Revision"}`
+- Each chunk is a JSON array of reports at `https://d3d12infodbstorage.boolka.dev/chunks/{First}-{Last}.{Revision}.json`. All chunks together are the whole database. They are large, so process them with a script.
+
+## Pages for people
+
+- [Can I Use](https://d3d12infodb.boolka.dev/CanIUse.html): support and market share of a single feature
+- [Architecture Table](https://d3d12infodb.boolka.dev/ArchitectureTable.html): features added by each GPU architecture
+- [Feature Table](https://d3d12infodb.boolka.dev/FeatureTable.html): all features for every GPU architecture
+- [About](https://d3d12infodb.boolka.dev/about.html)

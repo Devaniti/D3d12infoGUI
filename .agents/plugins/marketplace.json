@@ -1,0 +1,20 @@
+{
+  "name": "d3d12infodb",
+  "interface": {
+    "displayName": "D3d12infoDB"
+  },
+  "plugins": [
+    {
+      "name": "d3d12infodb",
+      "source": {
+        "source": "local",
+        "path": "./plugins/d3d12infodb"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

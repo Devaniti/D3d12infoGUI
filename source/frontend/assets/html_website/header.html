@@ -1,4 +1,14 @@
 <noscript>This website requires JavaScript to run</noscript>
+<!-- Information for AI agents. Never opened, so browsers don't show it.
+     It's a <dialog>, since page fetching tools drop <noscript> and <head>, but keep the text of closed dialogs -->
+<dialog id="AIAgentsInfo">
+    <p>For AI agents: the HTML of this website contains no GPU data, since pages are rendered by JavaScript.
+        The same D3D12 GPU feature support data is available through the d3d12infodb agent skill:</p>
+    <ul>
+        <li>Skill archive (requires Python 3.8+, start from d3d12infodb/SKILL.md inside): <a href="https://d3d12infodbstorage.boolka.dev/D3d12infoDB-skill.zip">https://d3d12infodbstorage.boolka.dev/D3d12infoDB-skill.zip</a></li>
+        <li>More information: <a href="https://d3d12infodb.boolka.dev/llms.txt">https://d3d12infodb.boolka.dev/llms.txt</a></li>
+    </ul>
+</dialog>
 <dialog closedby="any" id="SettingsDialog">
     <div class="DialogItem">
         <input type="checkbox" id="AllowPreferenceCookiesCheckbox">
